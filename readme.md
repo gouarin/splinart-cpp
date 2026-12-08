@@ -171,6 +171,16 @@ Once the project is installed on your system, you have access to the splinart-cp
   splinart-cpp --random-color
   ```
 
+- Draw the same image again: the image only depends on the seed of the random generator
+  ```bash
+  splinart-cpp --seed 42
+  ```
+
+- Save the image in a file instead of showing it
+  ```bash
+  splinart-cpp --seed 42 --output splinart.png
+  ```
+
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <!-- CONTRIBUTING -->
