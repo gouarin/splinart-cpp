@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/gouarin/splinart-cpp/compare/v0.4.5...v0.5.0) (2026-12-08)
+
+
+### Features
+
+* add --seed and --output, and test the drawn image against a reference ([#73](https://github.com/gouarin/splinart-cpp/issues/73)) ([8971dc0](https://github.com/gouarin/splinart-cpp/commit/8971dc05490e93abae2a1c023da6b835c1a95d52))
+
 ## [0.4.5](https://github.com/gouarin/splinart-cpp/compare/v0.4.4...v0.4.5) (2025-01-31)
 
 
