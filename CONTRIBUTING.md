@@ -33,7 +33,7 @@ The default environment only holds what is needed to build and run splinart-cpp.
 
 | Environment | Use | Example |
 | --- | --- | --- |
-| `test` | run the tests with googletest | `pixi run test` |
+| `test` | run the tests with googletest | `pixi run -e test test` |
 | `lint` | pre-commit, cppcheck and clang-tidy | `pixi run -e lint pre-commit install` |
 | `doc` | build the documentation with Sphinx and Doxygen | `pixi run -e doc doc` |
 
