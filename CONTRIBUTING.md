@@ -29,6 +29,14 @@ To set up a development environment, please follow these steps:
 
 You can also take a look at the `pixi.toml` file, where we have already defined a few tasks to facilitate the development process.
 
+The default environment only holds what is needed to build and run splinart-cpp. The development tools live in their own environments:
+
+| Environment | Use | Example |
+| --- | --- | --- |
+| `test` | run the tests with googletest | `pixi run -e test test` |
+| `lint` | pre-commit, cppcheck and clang-tidy | `pixi run -e lint pre-commit install` |
+| `doc` | build the documentation with Sphinx and Doxygen | `pixi run -e doc doc` |
+
 ## Issues and feature requests
 
 You've found a bug in the source code, a mistake in the documentation or maybe you'd like a new feature? You can help us by [submitting an issue on GitHub](https://github.com/gouarin/splinart-cpp/issues). Before you create an issue, make sure to search the issue archive -- your issue may have already been addressed!
