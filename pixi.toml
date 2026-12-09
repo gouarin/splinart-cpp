@@ -38,6 +38,16 @@ clang = ">=21.1,<22"
 [feature.lint.pypi-dependencies]
 compdb = ">=0.2.0, <0.3"
 
+# Tasks of the agent layer (dev-framework-with-ai)
+[feature.lint.tasks]
+doctor = "python tools/agents/agents.py doctor"
+lint-all = { cmd = "pre-commit run --all-files", env = { SKIP = "no-commit-to-branch" } }
+check = { depends-on = ["lint-all", { task = "test", environment = "test" }] }
+pr-start = "python tools/agents/agents.py pr-start"
+pr-finish = { cmd = "python tools/agents/agents.py pr-finish", depends-on = ["check"] }
+release-check = { cmd = "python tools/agents/agents.py release-check", depends-on = ["check"] }
+hook = "python tools/agents/agents.py hook"
+
 [feature.doc.dependencies]
 sphinx = ">=8.2,<9"
 pydata-sphinx-theme = ">=0.24.0,<0.25"

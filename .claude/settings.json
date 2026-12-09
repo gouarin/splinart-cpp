@@ -1,0 +1,44 @@
+{
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell|Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "pixi run --quiet --manifest-path \"${CLAUDE_PROJECT_DIR:-.}/pixi.toml\" hook claude PreToolUse",
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "pixi run --quiet --manifest-path \"${CLAUDE_PROJECT_DIR:-.}/pixi.toml\" hook claude PostToolUse",
+            "timeout": 300
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "pixi run --quiet --manifest-path \"${CLAUDE_PROJECT_DIR:-.}/pixi.toml\" hook claude Stop",
+            "timeout": 600
+          }
+        ]
+      }
+    ]
+  }
+}
