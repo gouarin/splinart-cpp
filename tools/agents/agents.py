@@ -196,6 +196,58 @@ def _skill_problems(skill: Path) -> list[str]:
     return problems
 
 
+def _gh_json(path: str):
+    result = run("gh", "api", path, check=False, capture=True)
+    if result.returncode != 0 or not result.stdout.strip():
+        return None
+    return json.loads(result.stdout)
+
+
+SIGNATURE_CHECK = "no-agent-signature"
+
+
+def protection_checks(branch: str, info, rules) -> list[tuple[str, str, str]]:
+    """Whether GitHub enforces the checks on the default branch, for everyone.
+
+    `info` is the branch (GET /repos/{o}/{r}/branches/{b}), `rules` the active
+    rules (GET /repos/{o}/{r}/rules/branches/{b}). Only warnings: they need gh
+    and access to the repository.
+    """
+    protection = (info or {}).get("protection") or {}
+    classic = protection.get("required_status_checks") or {}
+    required = set(classic.get("contexts") or [])
+    ruleset = False
+    for rule in rules:
+        if rule.get("type") == "required_status_checks":
+            ruleset = True
+            checks = rule.get("parameters", {}).get("required_status_checks", [])
+            required |= {check.get("context") for check in checks}
+    everyone = classic.get("enforcement_level") == "everyone"
+
+    def warn(ok: bool, what: str, fix: str) -> tuple[str, str, str]:
+        return ("ok" if ok else "warn", what, fix)
+
+    return [
+        warn(
+            bool((info or {}).get("protected")),
+            f"'{branch}' is protected on GitHub",
+            "Settings > Rules: require a pull request before merging",
+        ),
+        warn(
+            SIGNATURE_CHECK in required,
+            f"the '{SIGNATURE_CHECK}' check is required to merge",
+            f"add '{SIGNATURE_CHECK}' and the CI jobs to the required status checks",
+        ),
+        warn(
+            everyone,
+            "administrators cannot skip the required checks",
+            "a ruleset with no bypass actor, or 'Do not allow bypassing'"
+            if ruleset
+            else "branch protection: 'Do not allow bypassing the above settings'",
+        ),
+    ]
+
+
 def doctor_checks(root: Path) -> list[tuple[str, str, str]]:
     """(status, what, how to fix) with status in ok, fail, warn."""
     results = []
@@ -278,21 +330,11 @@ def doctor_checks(root: Path) -> list[tuple[str, str, str]]:
 
     if shutil.which("gh"):
         branch = default_branch()
-        protected = run(
-            "gh",
-            "api",
-            f"repos/{{owner}}/{{repo}}/branches/{branch}",
-            "--jq",
-            ".protected",
-            check=False,
-            capture=True,
-        )
-        add(
-            protected.stdout.strip() == "true",
-            f"'{branch}' is protected on GitHub",
-            "Settings > Branches or Rules: require a pull request",
-            warn=True,
-        )
+        repo = "repos/{owner}/{repo}"
+        info = _gh_json(f"{repo}/branches/{branch}")
+        rules = _gh_json(f"{repo}/rules/branches/{branch}") or []
+        for status, what, fix in protection_checks(branch, info, rules):
+            results.append((status, what, fix))
     else:
         add(
             False,
@@ -351,9 +393,8 @@ def cmd_pr_start(args: argparse.Namespace) -> int:
     )
     path = root / "worktree" / branch
     run("git", "worktree", "add", "-b", branch, str(path), start)
-    print(
-        f"\nWork in {path.relative_to(Path.cwd()) if path.is_relative_to(Path.cwd()) else path}"
-    )
+    where = path.relative_to(Path.cwd()) if path.is_relative_to(Path.cwd()) else path
+    print(f"\nWorktree ready. Every command of this change runs there:\n    cd {where}")
     if not git_ok("check-ignore", "-q", "worktree/x"):
         print('worktree/ is not ignored: echo "worktree/" >> .git/info/exclude')
     return 0
