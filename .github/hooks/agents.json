@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "matcher": "bash|edit|create",
+        "bash": "pixi run --quiet hook copilot preToolUse || true",
+        "timeoutSec": 60
+      }
+    ],
+    "postToolUse": [
+      {
+        "type": "command",
+        "matcher": "edit|create",
+        "bash": "pixi run --quiet hook copilot postToolUse || true",
+        "timeoutSec": 300
+      }
+    ],
+    "agentStop": [
+      {
+        "type": "command",
+        "bash": "pixi run --quiet hook copilot agentStop || true",
+        "timeoutSec": 600
+      }
+    ]
+  }
+}

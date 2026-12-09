@@ -1,3 +1,5 @@
+default_install_hook_types: [pre-commit, commit-msg]
+
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
@@ -24,3 +26,10 @@ repos:
     hooks:
       - id: clang-format
         files: .*\.[hc]pp$
+  - repo: local
+    hooks:
+      - id: no-agent-signature
+        name: no agent signature in the commit message
+        entry: python tools/agents/agents.py check-message
+        language: python
+        stages: [commit-msg]
